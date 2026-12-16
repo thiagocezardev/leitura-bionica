@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Leitura Biônica",
+  "version": "2.0.0",
+  "description": "Leitura com foco para TDAH: leitura biônica, régua de leitura, foco no parágrafo, progresso e timer de foco.",
+  "permissions": ["storage", "activeTab", "scripting", "alarms", "notifications"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Leitura Biônica",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "commands": {
+    "toggle-reading": {
+      "suggested_key": { "default": "Alt+Shift+L" },
+      "description": "Ligar/desligar o modo leitura nesta página"
+    },
+    "toggle-ruler": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Ligar/desligar a régua de leitura"
+    },
+    "toggle-focus": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Ligar/desligar o foco no parágrafo"
+    }
+  }
+}

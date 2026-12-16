@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --bg: #ffffff; --fg: #1e1e2e; --muted: #6b6b80; --line: #ececf3;
+      --card: #f7f7fb; --accent: #6d5dfc; --accent-2: #22c58b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #17171f; --fg: #ececf3; --muted: #9a9ab0; --line: #2a2a36; --card: #1f1f2a; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 330px; margin: 0; padding: 16px;
+      font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg); color: var(--fg);
+    }
+    header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    header img { width: 28px; height: 28px; }
+    header h1 { font-size: 16px; margin: 0; }
+    header small { color: var(--muted); display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 250px; }
+
+    .main {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 6px;
+    }
+    .main strong { font-size: 15px; }
+    .always { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12.5px; margin: 0 4px 14px; cursor: pointer; }
+
+    h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 4px 6px; }
+    .row { display: flex; align-items: center; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+    .row:last-child { border-bottom: 0; }
+    .row label { cursor: pointer; }
+    .row .hint { display: block; color: var(--muted); font-size: 11.5px; }
+    .sub { padding: 2px 4px 10px; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+    .sub input[type=range] { flex: 1; accent-color: var(--accent); }
+    .sub output { width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+    .preview { padding: 0 4px 10px; font-size: 13px; }
+
+    /* switch */
+    .switch { position: relative; width: 38px; height: 22px; flex: none; }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .switch span { position: absolute; inset: 0; background: #c9c9d6; border-radius: 999px; transition: .15s; cursor: pointer; }
+    .switch span::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .15s; }
+    .switch input:checked + span { background: var(--accent); }
+    .switch input:checked + span::before { transform: translateX(16px); }
+    .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .timer { display: flex; gap: 6px; }
+    .timer button, .stop {
+      flex: 1; padding: 8px 0; border: 1px solid var(--line); background: var(--card); color: var(--fg);
+      border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .timer button:hover { border-color: var(--accent); }
+    .running { display: none; align-items: center; justify-content: space-between; background: var(--card); border-radius: 10px; padding: 10px 12px; }
+    .running b { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .stop { flex: none; padding: 6px 12px; }
+
+    .disabled-msg { display: none; background: var(--card); border-radius: 10px; padding: 10px 12px; color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+    body.unsupported .disabled-msg { display: block; }
+    body.unsupported .page-only { opacity: .4; pointer-events: none; }
+
+    footer { margin-top: 14px; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+    kbd { font: 11px ui-monospace, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icon48.png" alt="">
+    <div>
+      <h1>Leitura Biônica</h1>
+      <small id="host">—</small>
+    </div>
+  </header>
+
+  <div class="disabled-msg">O Chrome não permite extensões nesta página (ex.: chrome://, Web Store). Abra um site comum.</div>
+
+  <div class="page-only">
+    <div class="main">
+      <strong>Modo leitura</strong>
+      <label class="switch"><input type="checkbox" id="enabled"><span></span></label>
+    </div>
+    <label class="always"><input type="checkbox" id="always"> Ativar sempre neste site</label>
+  </div>
+
+  <h2>Ferramentas</h2>
+  <div>
+    <div class="row">
+      <label for="bionic">Leitura biônica<span class="hint">Negrito no início das palavras</span></label>
+      <label class="switch"><input type="checkbox" id="bionic" data-key="bionic"><span></span></label>
+    </div>
+    <div class="sub">Intensidade <input type="range" id="intensity" min="25" max="70" step="5"><output id="intensityOut"></output></div>
+    <div class="preview" id="preview"></div>
+
+    <div class="row">
+      <label for="ruler">Régua de leitura<span class="hint">Escurece tudo fora da faixa do mouse</span></label>
+      <label class="switch"><input type="checkbox" id="ruler" data-key="ruler"><span></span></label>
+    </div>
+    <div class="sub">Altura <input type="range" id="rulerHeight" min="40" max="240" step="10"><output id="rulerHeightOut"></output></div>
+
+    <div class="row">
+      <label for="focusBlock">Foco no parágrafo<span class="hint">Apaga o resto · <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> navega</span></label>
+      <label class="switch"><input type="checkbox" id="focusBlock" data-key="focusBlock"><span></span></label>
+    </div>
+    <div class="row">
+      <label for="typography">Espaçamento confortável<span class="hint">Mais espaço entre linhas e letras</span></label>
+      <label class="switch"><input type="checkbox" id="typography" data-key="typography"><span></span></label>
+    </div>
+    <div class="row">
+      <label for="progress">Progresso e tempo restante<span class="hint">Barra no topo + minutos para terminar</span></label>
+      <label class="switch"><input type="checkbox" id="progress" data-key="progress"><span></span></label>
+    </div>
+    <div class="row">
+      <label for="calm">Pausar animações<span class="hint">Para animações e vídeos automáticos</span></label>
+      <label class="switch"><input type="checkbox" id="calm" data-key="calm"><span></span></label>
+    </div>
+  </div>
+
+  <h2>Timer de foco</h2>
+  <div class="timer" id="timerButtons">
+    <button data-min="15">15 min</button>
+    <button data-min="25">25 min</button>
+    <button data-min="45">45 min</button>
+  </div>
+  <div class="running" id="timerRunning">
+    <span>Focando… <b id="timerLeft">00:00</b></span>
+    <button class="stop" id="timerStop">Parar</button>
+  </div>
+
+  <footer>
+    Atalhos: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> modo leitura ·
+    <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> régua ·
+    <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> foco
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
